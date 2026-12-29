@@ -52,6 +52,9 @@ h2.alt{font-size:12pt;margin:16px 0 6px;break-after:avoid}
 .v.uz{min-width:200px;text-align:left}
 .v.tam{display:block;text-align:left;min-height:1.4em}
 #form{min-width:0;max-width:100%}
+.kp{float:right;margin:0 0 2px 12px;min-width:26px;height:26px;padding:0 5px;border:2px solid #d0121b;border-radius:13px;color:#d0121b;font-weight:700;font-size:12.5pt;line-height:22px;text-align:center}
+.kp.yok{border:0;font-size:9pt;font-weight:400;font-style:italic;padding:0}
+.kt{margin:12px 0 18px auto;width:fit-content;border:2px solid #d0121b;border-radius:4px;padding:4px 12px;color:#d0121b;font-weight:700;font-size:13pt;break-inside:avoid}
 .tk{overflow-x:auto}
 table{border-collapse:collapse;width:100%;margin-top:4px}
 th,td{border:1px solid #444;padding:4px 5px;text-align:center;font-size:10pt}
@@ -125,7 +128,17 @@ function kutu(no,bas,n){const c=CETVEL[no];let r="";for(let i=bas;i<bas+n;i++){c
 return cetvel(no,`<g stroke="#1b45b4" stroke-width="4" stroke-linecap="round">${r}</g>`,"g")}
 const A5=["Hiç","Çok az","Biraz","Oldukça çok","Aşırı"],R5=["Hiç","Çok az","Biraz","Orta derecede","Aşırı"],T5=["Hiç","Çok az","Biraz","Çok","Tamamen"],
 F4=["İyi düzeyde olabilir","İdare eder düzeyde olabilir","Yapmak zor olabilir","Çok zorlanırım"];
+// Değerlendirme anahtarı: puanlar cevaplardan hesaplanır
+function saaPuan(p){const[a,b,q,c,r,h7,h8,t]=p.m,D=[4,3,2,1],U=[1,2,3,4],A=[6,4,2,0],ak=x=>{x=dk(x);return x<12?x+24:x},bant=(x,l)=>5-l.filter(z=>x>=z).length,SB=[6.5,7.75,9.75,11],EB=[21.5,22.75,24.75,26];
+return [bant(dk(a),SB),bant(ak(b),EB),D[q[0]],U[q[1]],U[q[2]],U[q[3]],U[q[4]],D[q[5]],D[q[6]],bant(ak(c),EB),A[r[0]],[0,2,3,5][r[1]],D[r[2]],U[r[3]],D[r[4]],U[r[5]],
+h7>=4&&h7<8?5:h7>=8&&h7<10?4:h7>=10&&h7<14?3:h7>=14&&h7<17?2:1,h8>=5&&h8<8?5:h8>=8&&h8<10?4:h8>=10&&h8<17?3:h8>=17&&h8<22?2:1,A[t]]}
+function gyaPuan(p){const g=p.gya,z=i=>g[i]??0;return [4-g[0],g[1],g[2],4-g[3],g[4],g[5],[0,1,2,3,4,4,0][g[6]],g[7],g[8],z(9),z(10),z(11),null,g[13]===undefined?0:4-g[13],null,null]}
+const topla=l=>l.reduce((a,b)=>a+(b||0),0);
+const tip=s=>s>=70?"Kesinlikle sabahçıl tip":s>=59?"Sabahçıl tipe yakın":s>=42?"Ara tip":s>=31?"Akşamcıl tipe yakın":"Kesinlikle akşamcıl tip";
+const kp=x=>`<span class="kp${x===null?" yok":""}" data-kp="${x===null?"":x}">${x===null?"puansız":x}</span>`;
+const toplamKutu=x=>`<p class="kt">${x}</p>`;
 function form(p){
+const PG=gyaPuan(p),PA=saaPuan(p),tg=topla(PG),ta=topla(PA),sg=(n,t,...k)=>s(n,kp(PG[n-1])+t,...k),sa=(n,t,...k)=>s(n,kp(PA[n-1])+t,...k);
 const vd=p.vs!==null,ozel=typeof p.vs==="string",g=p.gya,m=p.m,q=m[2],r=m[4];
 const satir=(ad,l)=>`<tr><th>${ad}</th>${(l||["-","-","-","-","-","-"]).map(x=>`<td>${x==="-"?"–":x}</td>`).join("")}</tr>`;
 const G=i=>g.length>i?g[i]:-1;
@@ -160,45 +173,47 @@ ${s(9,"İşten dönüp uyumadan önce yemek yer misiniz?",op(["Her zaman","Bazen
 ${s(10,"İzin günlerinde öğün saatleriniz ne kadar değişir?",op(["Hiç","Biraz","Çok"],p.izin))}
 <h1>Gece Yeme Anketi</h1>
 <p class="i">Her soru için size en uygun seçeneği işaretleyiniz. 1–9. soruları herkes yanıtlar.</p>
-${s(1,"Sabahları ne kadar aç oluyorsunuz?",op(R5,G(0)))}
-${s(2,"İlk yemeğinizi genelde ne zaman yersiniz?",op(["Saat 9'dan önce","9-12 arası","12-15 arası","15-18 arası","18'den sonra"],G(1)))}
-${s(3,"Akşam yemeğinden yatana kadar aşırı yeme veya atıştırma isteğiniz olur mu?",op(A5,G(2)))}
-${s(4,"Akşam yemeğinden yatana kadarki zamanda yemeniz üzerinde ne kadar kontrolünüz var?",op(T5,G(3)))}
-${s(5,"Günlük besin alımınızın ne kadarını akşam yemeğinden sonra tüketirsiniz?",op(["%0","%1-25","%26-50","%51-75","%76-100"],G(4)))}
-${s(6,"Son zamanlarda hüzünlü veya kederli hissediyor musunuz?",op(A5,G(5)))}
-${s(7,"Hüzünlü hissettiğiniz zaman, duygu durumunuz ________ daha çökkün oluyor. Gün içinde değişme olmuyorsa X işareti koyunuz.",op(["Sabah erken","Sabah","Öğleden sonra","Akşam üzeri","Akşam","Gece","değişme olmuyor"],G(6)))}
-${s(8,"Uykuya dalmakta hangi sıklıkta zorluk yaşıyorsunuz?",op(["Hiç","Bazen","Zamanın yarısında","Genelde","Her zaman"],G(7)))}
-${s(9,"Tuvalet gereksinmesi dışında, gece hangi sıklıkta en az bir kez kalkarsınız?",op(["Hiç","Haftada birden az","Haftada bir","Haftada birden çok","Her gece"],G(8)),"Not: 9. soruda cevabınız “Hiç” ise burada durun.")}
-${s(10,"Gece uyanınca yeme isteği veya atıştırmanız oluyor mu?",op(A5,G(9)))}
-${s(11,"Gece uyanınca tekrar uyuyabilmek için yeme ihtiyacı duyar mısınız?",op(A5,G(10)))}
-${s(12,"Gece yarısı uyanınca hangi sıklıkta atıştırırsınız?",op(["Hiç","Bazen","Zamanın yarısında","Sıklıkla","Her zaman"],G(11)),"Not: 12. soruda cevabınız “Hiç” ise burada durun.")}
-${s(13,"Gece yarısı atıştırdığınızda, yediğinizin ne kadar farkındasınız?",op(T5,G(12)))}
-${s(14,"Gece kalktığınızda yemenizi ne kadar kontrol edebiliyorsunuz?",op(T5,G(13)))}
+${sg(1,"Sabahları ne kadar aç oluyorsunuz?",op(R5,G(0)))}
+${sg(2,"İlk yemeğinizi genelde ne zaman yersiniz?",op(["Saat 9'dan önce","9-12 arası","12-15 arası","15-18 arası","18'den sonra"],G(1)))}
+${sg(3,"Akşam yemeğinden yatana kadar aşırı yeme veya atıştırma isteğiniz olur mu?",op(A5,G(2)))}
+${sg(4,"Akşam yemeğinden yatana kadarki zamanda yemeniz üzerinde ne kadar kontrolünüz var?",op(T5,G(3)))}
+${sg(5,"Günlük besin alımınızın ne kadarını akşam yemeğinden sonra tüketirsiniz?",op(["%0","%1-25","%26-50","%51-75","%76-100"],G(4)))}
+${sg(6,"Son zamanlarda hüzünlü veya kederli hissediyor musunuz?",op(A5,G(5)))}
+${sg(7,"Hüzünlü hissettiğiniz zaman, duygu durumunuz ________ daha çökkün oluyor. Gün içinde değişme olmuyorsa X işareti koyunuz.",op(["Sabah erken","Sabah","Öğleden sonra","Akşam üzeri","Akşam","Gece","değişme olmuyor"],G(6)))}
+${sg(8,"Uykuya dalmakta hangi sıklıkta zorluk yaşıyorsunuz?",op(["Hiç","Bazen","Zamanın yarısında","Genelde","Her zaman"],G(7)))}
+${sg(9,"Tuvalet gereksinmesi dışında, gece hangi sıklıkta en az bir kez kalkarsınız?",op(["Hiç","Haftada birden az","Haftada bir","Haftada birden çok","Her gece"],G(8)),"Not: 9. soruda cevabınız “Hiç” ise burada durun.")}
+${sg(10,"Gece uyanınca yeme isteği veya atıştırmanız oluyor mu?",op(A5,G(9)))}
+${sg(11,"Gece uyanınca tekrar uyuyabilmek için yeme ihtiyacı duyar mısınız?",op(A5,G(10)))}
+${sg(12,"Gece yarısı uyanınca hangi sıklıkta atıştırırsınız?",op(["Hiç","Bazen","Zamanın yarısında","Sıklıkla","Her zaman"],G(11)),"Not: 12. soruda cevabınız “Hiç” ise burada durun.")}
+${sg(13,"Gece yarısı atıştırdığınızda, yediğinizin ne kadar farkındasınız?",op(T5,G(12)))}
+${sg(14,"Gece kalktığınızda yemenizi ne kadar kontrol edebiliyorsunuz?",op(T5,G(13)))}
 <div class="s"><p>Gece yemeyle ilgili sorununuz ne kadar zamandır sürüyor? ${v(p.sure?p.sure[0]:"")} ay ${v(p.sure?p.sure[1]:"")} yıl</p></div>
-${s(15,"Gece yemeniz sizi ne kadar rahatsız ediyor?",op(R5,G(14)))}
-${s(16,"Gece yemeniz hayatınızı ne kadar etkiliyor?",op(R5,G(15)))}
+${sg(15,"Gece yemeniz sizi ne kadar rahatsız ediyor?",op(R5,G(14)))}
+${sg(16,"Gece yemeniz hayatınızı ne kadar etkiliyor?",op(R5,G(15)))}
+${toplamKutu(`Toplam: ${tg} / 52 – ${tg>=25?"Riskli (≥ 25)":tg>=18?"Riskli (≥ 18)":"Risk yok"}`)}
 <h1>Sabahçıl-Akşamcıl Anketi</h1>
 <p><b>Uyulması gereken kurallar:</b></p>
 <ol><li>Her soruyu cevaplamadan önce dikkatli okuyunuz.</li><li>Bütün soruları cevaplayınız.</li><li>Soruları numara sırasına göre cevaplayınız.</li><li>Her soru diğerlerinden bağımsız olarak cevaplandırılmalıdır. Geri dönüp cevaplarınızı kontrol etmeyiniz.</li><li>Her soru için düşündüğünüz sadece bir kutucuğu işaretleyiniz. Bazı soruların cevap seçenekleri yerine bir cetveli vardır; lütfen cetvel üzerinde sizin için uygun noktayı işaretleyiniz.</li><li>Her sorunun altında bırakılan boşluğa yorumlarınızı yazabilirsiniz.</li></ol>
-${s(1,"Kendinizi “en iyi” hissettiğiniz ritmi göz önüne alarak, gününüzü planlamak için tamamen özgür olsaydınız sabah saat kaçta kalkardınız?",`<p class="i">Sabah saati (05.00–12.00)</p>`+nokta(1,m[0],5))}
-${s(2,"Kendinizi “en iyi” hissettiğiniz ritmi göz önüne alarak, gecenizi planlamada tamamen özgür olsaydınız, saat kaçta yatmaya giderdiniz?",`<p class="i">Akşam saati (20.00–03.00)</p>`+nokta(2,m[1],20))}
-${s(3,"Sabah belli bir saatte kalkmak zorunda olsanız uyanmak için çalar saat sizin için ne kadar gereklidir?",op(["Kesinlikle gerekli değil","Az derecede gerekli olabilir","Oldukça gereklidir","Son derece gereklidir"],q[0],1))}
-${s(4,"Normal koşullar altında sabahları uyanmak sizin için ne kadar kolaydır?",op(["Kesinlikle kolay değildir","Çok kolay değildir","Oldukça kolaydır","Son derece kolaydır"],q[1],1))}
-${s(5,"Sabah kalktığınızda ilk birkaç saat içinde kendinizi ne kadar uyanık hissedersiniz?",op(["Tamamen uyanık hissetmem","Çok az uyanık hissederim","Oldukça uyanık hissederim","Çok uyanık hissederim"],q[2],1))}
-${s(6,"Sabah kalktıktan sonra ilk bir saat içinde iştahınız nasıldır?",op(["Çok kötüdür","Oldukça kötüdür","Oldukça iyidir","Çok iyidir"],q[3],1))}
-${s(7,"Sabah kalktığınızda ilk birkaç saat içinde kendinizi ne kadar yorgun hissedersiniz?",op(["Çok yorgun","Oldukça yorgun","Oldukça iyi","Çok iyi"],q[4],1))}
-${s(8,"Bir gün sonrası için yapılacak bir şeyiniz yoksa, her zamanki ile karşılaştırıldığında saat kaçta yatmaya giderdiniz?",op(["Nadiren veya kesinlikle geç değildir","Bir saatten az gecikmeyle","1-2 saat gecikmeyle","2 saatten daha fazla gecikmeyle"],q[5],1))}
-${s(9,"Fiziksel bir egzersiz yapmaya karar verdiniz. Bir arkadaşınız kendisi için en iyi zamanın sabah 7.00-8.00 arası olduğunu ve haftada 2 defa 1 saat uygulamanızı öneriyor. Hiçbir şey düşünmeksizin sadece kendinizi en iyi hissettiğiniz ritmi göz önüne alarak egzersizi ne kadar iyi yapabileceğinizi düşünüyorsunuz?",op(F4,q[6],1))}
-${s(10,"Akşamları uykuya ihtiyacınız olacak kadar kendinizi yorgun hissettiğiniz saat kaçtır?",`<p class="i">Akşam saati (20.00–03.00)</p>`+nokta(3,m[3],20))}
-${s(11,"Aşırı beyin yorgunluğuna neden olan ve 2 saat süreceğini bildiğiniz bir test için performansınızın en üst düzeyde olmasını diliyorsunuz. Gününüzü planlamada serbestsiniz ve “en iyi” hissettiğiniz ritmi göz önüne alarak, aşağıdaki test zamanlarından hangisini seçerdiniz?",op(["Sabah saat 8.00-10.00 arası","Sabah saat 11.00-öğlen 1.00 arası","Akşam saat 3.00-5.00 arası","Akşam saat 7.00-9.00 arası"],r[0],1))}
-${s(12,"Gece saat 11.00’da yatağa gitseydiniz, hangi yorgunluk düzeyinde olurdunuz?",op(["Kesinlikle yorgun olmazdım","Biraz yorgun olurdum","Oldukça yorgun olurdum","Çok yorgun olurdum"],r[1],1))}
-${s(13,"Bazı nedenlerden dolayı alışmış olduğunuz saatten birkaç saat daha geç yatağa gittiniz, fakat sabah belirli bir saatte kalkma zorunluluğunuz yok. Aşağıdaki olaylardan hangisi sizin için uygundur?",op(["Her zaman uyandığım saatte uyanırım ve tekrar uyumam","Her zaman uyandığım saatte uyanırım ve sonra biraz şekerleme yaparım","Her zaman uyandığım saatte uyanırım ve tekrar uykuya devam ederim","Her zaman uyandığım saatte uyanmam ve uykuya devam ederim"],r[2],1))}
-${s(14,"Bir gecenin sabahında saat 4.00-6.00 arasında nöbete kalmak zorunda kaldınız. O gün içinde yapacak bir şeyiniz yok. Aşağıdakilerden hangisi sizin için en uygundur?",op(["Nöbet bitene kadar hiç uyumam","Nöbet öncesi biraz kestiririm sonra uyurum","Nöbet öncesi uyurdum ve sonra hafif kestirirdim","Nöbet öncesi tamamen uyurdum"],r[3],1))}
-${s(15,"İki saat ağır fiziksel çalışma yapmak zorundasınız. Gününüzü planlamada tamamen özgürsünüz. Sadece “en iyi” hissettiğiniz zamanı göz önüne alarak, aşağıdaki zamanlardan hangisini seçerdiniz?",op(["Sabah saat 8.00-10.00 arası","Sabah saat 10.00-öğlen 1.00 arası","Akşam saat 3.00-5.00 arası","Akşam saat 7.00-9.00 arası"],r[4],1))}
-${s(16,"Ağır bir fiziksel aktivite yapmaya karar verdiniz. Bir arkadaşınız kendisi için en iyi zamanın akşam 22.00-23.00 saatleri arası olduğunu ve haftada 2 defa 1 saat uygulamanızı öneriyor. Hiçbir şey düşünmeksizin kendinizi “en iyi” hissettiğiniz ritmi göz önüne alarak fiziksel aktiviteyi ne kadar iyi yapabileceğinizi düşünüyorsunuz?",op(F4,r[5],1))}
-${s(17,"Çalışma saatlerinizi istediğiniz gibi seçebildiğinizi varsayarak (aralarla birlikte), işinizin ilginç olduğunu ve karşılığını da aldığınızı düşünün. Aralıksız olarak günün hangi 5 saatlik periyodunu seçerdiniz?",`<p class="i">Cetvel üzerinde 5 saatlik aralığı işaretleyiniz.</p>`+kutu(4,m[5],5))}
-${s(18,"Kendinizi “en iyi” hissettiğiniz zaman dilimi günün hangi saatine denk gelmektedir?",kutu(5,m[6],1))}
-${s(19,"Çeşitli şekillerde “sabahçı” ve “akşamcı” insan tiplerinin olduğuna dair duyumlar aldınız. Bu tiplerden hangisinin size uygun olduğunu düşünürsünüz?",op(["Kesinlikle “sabahçı tip”","Daha çok sabahçı tip","Daha çok akşamcı tip","Kesinlikle “akşamcı tip”"],m[7],1))}
+${sa(1,"Kendinizi “en iyi” hissettiğiniz ritmi göz önüne alarak, gününüzü planlamak için tamamen özgür olsaydınız sabah saat kaçta kalkardınız?",`<p class="i">Sabah saati (05.00–12.00)</p>`+nokta(1,m[0],5))}
+${sa(2,"Kendinizi “en iyi” hissettiğiniz ritmi göz önüne alarak, gecenizi planlamada tamamen özgür olsaydınız, saat kaçta yatmaya giderdiniz?",`<p class="i">Akşam saati (20.00–03.00)</p>`+nokta(2,m[1],20))}
+${sa(3,"Sabah belli bir saatte kalkmak zorunda olsanız uyanmak için çalar saat sizin için ne kadar gereklidir?",op(["Kesinlikle gerekli değil","Az derecede gerekli olabilir","Oldukça gereklidir","Son derece gereklidir"],q[0],1))}
+${sa(4,"Normal koşullar altında sabahları uyanmak sizin için ne kadar kolaydır?",op(["Kesinlikle kolay değildir","Çok kolay değildir","Oldukça kolaydır","Son derece kolaydır"],q[1],1))}
+${sa(5,"Sabah kalktığınızda ilk birkaç saat içinde kendinizi ne kadar uyanık hissedersiniz?",op(["Tamamen uyanık hissetmem","Çok az uyanık hissederim","Oldukça uyanık hissederim","Çok uyanık hissederim"],q[2],1))}
+${sa(6,"Sabah kalktıktan sonra ilk bir saat içinde iştahınız nasıldır?",op(["Çok kötüdür","Oldukça kötüdür","Oldukça iyidir","Çok iyidir"],q[3],1))}
+${sa(7,"Sabah kalktığınızda ilk birkaç saat içinde kendinizi ne kadar yorgun hissedersiniz?",op(["Çok yorgun","Oldukça yorgun","Oldukça iyi","Çok iyi"],q[4],1))}
+${sa(8,"Bir gün sonrası için yapılacak bir şeyiniz yoksa, her zamanki ile karşılaştırıldığında saat kaçta yatmaya giderdiniz?",op(["Nadiren veya kesinlikle geç değildir","Bir saatten az gecikmeyle","1-2 saat gecikmeyle","2 saatten daha fazla gecikmeyle"],q[5],1))}
+${sa(9,"Fiziksel bir egzersiz yapmaya karar verdiniz. Bir arkadaşınız kendisi için en iyi zamanın sabah 7.00-8.00 arası olduğunu ve haftada 2 defa 1 saat uygulamanızı öneriyor. Hiçbir şey düşünmeksizin sadece kendinizi en iyi hissettiğiniz ritmi göz önüne alarak egzersizi ne kadar iyi yapabileceğinizi düşünüyorsunuz?",op(F4,q[6],1))}
+${sa(10,"Akşamları uykuya ihtiyacınız olacak kadar kendinizi yorgun hissettiğiniz saat kaçtır?",`<p class="i">Akşam saati (20.00–03.00)</p>`+nokta(3,m[3],20))}
+${sa(11,"Aşırı beyin yorgunluğuna neden olan ve 2 saat süreceğini bildiğiniz bir test için performansınızın en üst düzeyde olmasını diliyorsunuz. Gününüzü planlamada serbestsiniz ve “en iyi” hissettiğiniz ritmi göz önüne alarak, aşağıdaki test zamanlarından hangisini seçerdiniz?",op(["Sabah saat 8.00-10.00 arası","Sabah saat 11.00-öğlen 1.00 arası","Akşam saat 3.00-5.00 arası","Akşam saat 7.00-9.00 arası"],r[0],1))}
+${sa(12,"Gece saat 11.00’da yatağa gitseydiniz, hangi yorgunluk düzeyinde olurdunuz?",op(["Kesinlikle yorgun olmazdım","Biraz yorgun olurdum","Oldukça yorgun olurdum","Çok yorgun olurdum"],r[1],1))}
+${sa(13,"Bazı nedenlerden dolayı alışmış olduğunuz saatten birkaç saat daha geç yatağa gittiniz, fakat sabah belirli bir saatte kalkma zorunluluğunuz yok. Aşağıdaki olaylardan hangisi sizin için uygundur?",op(["Her zaman uyandığım saatte uyanırım ve tekrar uyumam","Her zaman uyandığım saatte uyanırım ve sonra biraz şekerleme yaparım","Her zaman uyandığım saatte uyanırım ve tekrar uykuya devam ederim","Her zaman uyandığım saatte uyanmam ve uykuya devam ederim"],r[2],1))}
+${sa(14,"Bir gecenin sabahında saat 4.00-6.00 arasında nöbete kalmak zorunda kaldınız. O gün içinde yapacak bir şeyiniz yok. Aşağıdakilerden hangisi sizin için en uygundur?",op(["Nöbet bitene kadar hiç uyumam","Nöbet öncesi biraz kestiririm sonra uyurum","Nöbet öncesi uyurdum ve sonra hafif kestirirdim","Nöbet öncesi tamamen uyurdum"],r[3],1))}
+${sa(15,"İki saat ağır fiziksel çalışma yapmak zorundasınız. Gününüzü planlamada tamamen özgürsünüz. Sadece “en iyi” hissettiğiniz zamanı göz önüne alarak, aşağıdaki zamanlardan hangisini seçerdiniz?",op(["Sabah saat 8.00-10.00 arası","Sabah saat 10.00-öğlen 1.00 arası","Akşam saat 3.00-5.00 arası","Akşam saat 7.00-9.00 arası"],r[4],1))}
+${sa(16,"Ağır bir fiziksel aktivite yapmaya karar verdiniz. Bir arkadaşınız kendisi için en iyi zamanın akşam 22.00-23.00 saatleri arası olduğunu ve haftada 2 defa 1 saat uygulamanızı öneriyor. Hiçbir şey düşünmeksizin kendinizi “en iyi” hissettiğiniz ritmi göz önüne alarak fiziksel aktiviteyi ne kadar iyi yapabileceğinizi düşünüyorsunuz?",op(F4,r[5],1))}
+${sa(17,"Çalışma saatlerinizi istediğiniz gibi seçebildiğinizi varsayarak (aralarla birlikte), işinizin ilginç olduğunu ve karşılığını da aldığınızı düşünün. Aralıksız olarak günün hangi 5 saatlik periyodunu seçerdiniz?",`<p class="i">Cetvel üzerinde 5 saatlik aralığı işaretleyiniz.</p>`+kutu(4,m[5],5))}
+${sa(18,"Kendinizi “en iyi” hissettiğiniz zaman dilimi günün hangi saatine denk gelmektedir?",kutu(5,m[6],1))}
+${sa(19,"Çeşitli şekillerde “sabahçı” ve “akşamcı” insan tiplerinin olduğuna dair duyumlar aldınız. Bu tiplerden hangisinin size uygun olduğunu düşünürsünüz?",op(["Kesinlikle “sabahçı tip”","Daha çok sabahçı tip","Daha çok akşamcı tip","Kesinlikle “akşamcı tip”"],m[7],1))}
+${toplamKutu(`Toplam: ${ta} / 86 – ${tip(ta)}`)}
 </article>`}
 const $=i=>document.getElementById(i),sec=$("sec"),liste=$("liste"),alan=$("form");
 [["V","Vardiyalı işçiler"],["G","Gündüz çalışan işçiler"]].forEach(([g,ad])=>{
